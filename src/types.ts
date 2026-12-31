@@ -8,7 +8,16 @@ export type Category =
 
 export type NoteKind = 'Pemikiran' | 'Kutipan' | 'Refleksi';
 
-export type PageRoute = 'home' | 'writing' | 'notes' | 'about' | 'contact';
+export type PageRoute = 'home' | 'writing' | 'notes' | 'about' | 'contact' | 'admin';
+
+export type AdminTab =
+  | 'overview'
+  | 'articles'
+  | 'notes'
+  | 'media'
+  | 'readings'
+  | 'messages'
+  | 'settings';
 
 export interface Article {
   id: string;
@@ -42,6 +51,13 @@ export interface Note {
   isUserCreated?: boolean;
 }
 
+export interface ReadingBook {
+  id: string;
+  title: string;
+  author: string;
+  note: string;
+}
+
 export interface ContactMessage {
   id: string;
   name: string;
@@ -49,6 +65,38 @@ export interface ContactMessage {
   subject: string;
   message: string;
   sentAt: string;
+  read?: boolean;
+}
+
+export interface MediaItem {
+  id: string;
+  name: string;
+  src: string;
+  caption?: string;
+  addedAt: string;
+  isUrl?: boolean;
+  approxBytes?: number;
+}
+
+export interface SiteSettings {
+  siteName: string;
+  tagline: string;
+  heroEyebrow: string;
+  heroIntro: string;
+  heroImage: string;
+  heroImageAlt: string;
+  ownerName: string;
+  contactEmail: string;
+  contactReplyNote: string;
+  footerDescription: string;
+  footerClosing: string;
+  aboutHeadline: string;
+  aboutBody: string;
+  aboutImage: string;
+  aboutImageCaption: string;
+  homeLatestCount: number;
+  showPopularSection: boolean;
+  showNotesPreview: boolean;
 }
 
 export interface WritingDraft {
@@ -58,6 +106,10 @@ export interface WritingDraft {
   body: string;
   pullQuote: string;
   tags: string;
+  coverImage: string;
+  coverCaption: string;
+  featured: boolean;
+  isLead: boolean;
 }
 
 export const CATEGORIES: Category[] = [

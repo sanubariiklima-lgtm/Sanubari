@@ -1,63 +1,58 @@
 import React from 'react';
-import { ABOUT_READINGS, ABOUT_TOPICS, EDITORIAL_IMAGES } from '../data/seed';
-import { PageRoute } from '../types';
+import { ABOUT_TOPICS, EDITORIAL_IMAGES } from '../data/seed';
+import { PageRoute, ReadingBook, SiteSettings } from '../types';
 import { EditorialImage } from './EditorialImage';
 
 interface AboutViewProps {
+  settings: SiteSettings;
+  readingBooks: ReadingBook[];
   onNavigate: (route: PageRoute) => void;
   articleCount: number;
   noteCount: number;
 }
 
 export const AboutView: React.FC<AboutViewProps> = ({
+  settings,
+  readingBooks,
   onNavigate,
   articleCount,
   noteCount,
 }) => {
+  const aboutParagraphs = settings.aboutBody
+    .split(/\n{2,}|\r\n\r\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
   return (
     <div className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-8 animate-page-settle">
       {/* Intro Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start pb-16 border-b border-[#E2DBD0] dark:border-[#342F2A]">
         <div className="lg:col-span-5">
           <EditorialImage
-            src={EDITORIAL_IMAGES.readingCorner}
-            alt="Sudut baca pribadi dengan tumpukan buku bersampul linen krem dan vas keramik di atas bangku kayu tua"
-            fallbackTitle="Sudut baca Ruang Kata"
+            src={settings.aboutImage || EDITORIAL_IMAGES.readingCorner}
+            alt={settings.aboutImageCaption || `Sudut baca ${settings.siteName}`}
+            fallbackTitle={`Sudut baca ${settings.siteName}`}
             className="w-full aspect-[3/4] rounded-sm border border-[#E2DBD0] dark:border-[#342F2A]"
           />
-          <p className="mt-3 font-serif italic text-[13px] text-[#6E675D] dark:text-[#9D9387]">
-            Sudut kecil tempat membaca, mengamati, dan menyusun kembali pikiran.
-          </p>
+          {settings.aboutImageCaption && (
+            <p className="mt-3 font-serif italic text-[13px] text-[#6E675D] dark:text-[#9D9387]">
+              {settings.aboutImageCaption}
+            </p>
+          )}
         </div>
 
         <div className="lg:col-span-7 lg:pt-4">
           <p className="text-[13px] text-[#6E675D] dark:text-[#9D9387] mb-4">
-            Tentang Ruang Kata
+            Tentang {settings.siteName}
           </p>
           <h1 className="font-serif text-[clamp(2.2rem,4vw,3.1rem)] font-medium leading-[1.15] text-[#1F1D1A] dark:text-[#EDE7DD]">
-            Mengabadikan pikiran dan perjalanan intelektual melalui tulisan.
+            {settings.aboutHeadline}
           </h1>
 
           <div className="mt-7 space-y-5 text-[16px] leading-[1.85] text-[#4B463F] dark:text-[#C7BEB2] max-w-[60ch]">
-            <p>
-              Ruang Kata lahir dari kebutuhan sederhana: memiliki sebuah tempat di
-              dunia digital yang terasa seperti buku catatan pribadi di atas meja
-              kayu—sunyi, hangat, rapi, dan bebas dari desakan untuk selalu tampil
-              keras.
-            </p>
-            <p>
-              Saya senang membaca, memperhatikan percakapan sehari-hari, serta
-              mencatat pertanyaan-pertanyaan yang belum segera memiliki jawaban.
-              Website ini adalah arsip dari perjalanan itu: tempat refleksi
-              kehidupan, gagasan pendidikan, pengamatan psikologi, opini, dan esai
-              pendek disimpan dengan jujur.
-            </p>
-            <p>
-              Menulis bagi saya bukan cara untuk terlihat paling tahu, melainkan
-              latihan untuk berpikir lebih jernih dan mendengar lebih teliti.
-              Semoga siapa pun yang singgah di sini menemukan satu kalimat atau
-              satu gagasan yang menemani harinya dengan tenang.
-            </p>
+            {aboutParagraphs.map((para, idx) => (
+              <p key={idx}>{para}</p>
+            ))}
           </div>
 
           <div className="mt-10 pt-8 border-t border-[#E2DBD0] dark:border-[#342F2A] flex flex-wrap gap-10 text-[14px]">
@@ -78,11 +73,11 @@ export const AboutView: React.FC<AboutViewProps> = ({
               </p>
             </div>
             <div>
-              <p className="font-serif text-[28px] text-[#1F1D1A] dark:text-[#EDE7DD]">
-                6
+              <p className="font-serif text-[28px] text-[#1F1D1A] dark:text-[#EDE7DD] tabular-nums">
+                {readingBooks.length}
               </p>
               <p className="text-[#6E675D] dark:text-[#9D9387] mt-0.5">
-                Kategori utama
+                Buku referensi
               </p>
             </div>
           </div>
@@ -123,7 +118,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             </h2>
             <p className="mt-2 text-[14px] leading-[1.75] text-[#6E675D] dark:text-[#9D9387]">
               Beberapa buku yang banyak memengaruhi cara pandang, ritme bahasa,
-              dan semangat kesederhanaan di Ruang Kata.
+              dan semangat kesederhanaan di {settings.siteName}.
             </p>
             <button
               type="button"
@@ -135,8 +130,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
           </div>
 
           <div className="lg:col-span-8 divide-y divide-[#E2DBD0] dark:divide-[#342F2A] border-t border-[#E2DBD0] dark:border-[#342F2A] lg:border-t-0">
-            {ABOUT_READINGS.map((book) => (
-              <div key={book.title} className="py-5 first:pt-0">
+            {readingBooks.map((book) => (
+              <div key={book.id} className="py-5 first:pt-0">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                   <h3 className="font-serif italic text-[20px] text-[#1F1D1A] dark:text-[#EDE7DD]">
                     {book.title}
@@ -145,9 +140,11 @@ export const AboutView: React.FC<AboutViewProps> = ({
                     {book.author}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[14px] leading-[1.7] text-[#4B463F] dark:text-[#C7BEB2]">
-                  {book.note}
-                </p>
+                {book.note && (
+                  <p className="mt-1.5 text-[14px] leading-[1.7] text-[#4B463F] dark:text-[#C7BEB2]">
+                    {book.note}
+                  </p>
+                )}
               </div>
             ))}
           </div>

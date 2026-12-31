@@ -1,4 +1,4 @@
-import { Article, Note } from '../types';
+import { Article, Note, ReadingBook, SiteSettings } from '../types';
 
 export const EDITORIAL_IMAGES = {
   heroDesk: '/src/assets/images/hero_journal_desk_1798687836970.jpg',
@@ -6,6 +6,41 @@ export const EDITORIAL_IMAGES = {
   morningWindow: '/src/assets/images/essay_morning_window_1798687837636.jpg',
   openNotebook: '/src/assets/images/essay_open_notebook_1798687838524.jpg',
   readingCorner: '/src/assets/images/about_reading_corner_1798687837652.jpg',
+};
+
+export const COVER_IMAGE_PRESETS = [
+  { label: 'Tanpa gambar sampul', value: '' },
+  { label: 'Perpustakaan tenang', value: EDITORIAL_IMAGES.quietLibrary },
+  { label: 'Buku & pena di atas meja', value: EDITORIAL_IMAGES.openNotebook },
+  { label: 'Bayangan jendela pagi', value: EDITORIAL_IMAGES.morningWindow },
+  { label: 'Meja tulis linen', value: EDITORIAL_IMAGES.heroDesk },
+  { label: 'Sudut baca vertikal', value: EDITORIAL_IMAGES.readingCorner },
+];
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  siteName: 'Sanubari Reka',
+  tagline: 'Merangkai yang dialami, memaknai yang terjadi.',
+  heroEyebrow: 'Jurnal Pribadi & Ruang Menulis Digital',
+  heroIntro:
+    'Sanubari Reka adalah ruang untuk menuangkan berbagai pengalaman, perjalanan, pemikiran, pandangan, dan gagasan tentang hal-hal yang dijumpai dalam kehidupan ke dalam tulisan.',
+  heroImage: EDITORIAL_IMAGES.heroDesk,
+  heroImageAlt:
+    'Meja tulis kayu hangat di samping jendela berhias tirai linen dengan buku catatan terbuka dan secangkir teh',
+  ownerName: 'Sanubari Reka',
+  contactEmail: 'halo@sanubarireka.id',
+  contactReplyNote: 'Biasanya dalam beberapa hari yang tenang.',
+  footerDescription:
+    'Sanubari Reka adalah ruang untuk menuangkan berbagai pengalaman, perjalanan, pemikiran, pandangan, dan gagasan tentang hal-hal yang dijumpai dalam kehidupan ke dalam tulisan.',
+  footerClosing: 'Terima kasih telah singgah dan membaca.',
+  aboutHeadline: 'Merangkai yang dialami, memaknai yang terjadi.',
+  aboutBody:
+    'Sanubari Reka adalah ruang untuk menuangkan berbagai pengalaman, perjalanan, pemikiran, pandangan, dan gagasan tentang hal-hal yang dijumpai dalam kehidupan ke dalam tulisan.\n\nDi sini, setiap tulisan menjadi cara untuk merekam apa yang pernah dialami, memaknai apa yang sedang terjadi, dan membagikan sudut pandang secara jujur dan tenang.',
+  aboutImage: EDITORIAL_IMAGES.readingCorner,
+  aboutImageCaption:
+    'Sudut kecil tempat membaca, mengamati, dan menyusun kembali pikiran.',
+  homeLatestCount: 5,
+  showPopularSection: true,
+  showNotesPreview: true,
 };
 
 export const INITIAL_ARTICLES: Article[] = [
@@ -272,23 +307,27 @@ export const INITIAL_NOTES: Note[] = [
   },
 ];
 
-export const ABOUT_READINGS = [
+export const ABOUT_READINGS: ReadingBook[] = [
   {
+    id: 'book-1',
     title: 'In Praise of Shadows',
     author: 'Jun\'ichirō Tanizaki',
     note: 'Tentang keindahan kesenyapan, cahaya redup, dan tekstur alami.',
   },
   {
+    id: 'book-2',
     title: 'The Art of Stillness',
     author: 'Pico Iyer',
     note: 'Esai singkat yang menenangkan tentang pentingnya duduk diam.',
   },
   {
+    id: 'book-3',
     title: 'Walden',
     author: 'Henry David Thoreau',
     note: 'Pengamatan tajam mengenai kesederhanaan dan perhatian penuh.',
   },
   {
+    id: 'book-4',
     title: 'Catatan Pinggir',
     author: 'Goenawan Mohamad',
     note: 'Inspirasi utama tentang kelenturan bahasa esai Indonesia yang bernas.',

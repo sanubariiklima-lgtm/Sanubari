@@ -7,6 +7,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Article, Category } from '../types';
+import { parseInlineImageBlock } from '../utils/image';
 import { EditorialImage } from './EditorialImage';
 
 interface ArticleReaderProps {
@@ -211,27 +212,51 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
             lineHeight: 1.85,
           }}
         >
-          {article.paragraphs.map((para, idx) => (
-            <React.Fragment key={idx}>
-              <p
-                className={
-                  idx === 0
-                    ? 'first-letter:font-serif first-letter:text-[3.4em] first-letter:leading-[0.82] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-medium first-letter:text-[#5C4936] dark:first-letter:text-[#C9B296]'
-                    : ''
-                }
-              >
-                {para}
-              </p>
+          {article.paragraphs.map((para, idx) => {
+            const imageBlock = parseInlineImageBlock(para);
+            const firstTextIdx = article.paragraphs.findIndex(
+              (p) => !parseInlineImageBlock(p)
+            );
 
-              {article.pullQuote && idx === insertQuoteAfter && (
-                <blockquote className="my-10 py-7 border-y border-[#E2DBD0] dark:border-[#342F2A] text-center">
-                  <p className="font-serif italic text-[22px] sm:text-[25px] leading-[1.5] text-[#1F1D1A] dark:text-[#EDE7DD]">
-                    “{article.pullQuote}”
+            return (
+              <React.Fragment key={idx}>
+                {imageBlock ? (
+                  <figure className="my-8">
+                    <EditorialImage
+                      src={imageBlock.src}
+                      alt={imageBlock.alt || article.title}
+                      fallbackTitle={imageBlock.alt || article.title}
+                      className="w-full rounded-sm border border-[#E2DBD0] dark:border-[#342F2A]"
+                      imgClassName="max-h-[540px] object-cover"
+                    />
+                    {imageBlock.alt && (
+                      <figcaption className="mt-2.5 text-center font-serif italic text-[13px] text-[#6E675D] dark:text-[#9D9387]">
+                        {imageBlock.alt}
+                      </figcaption>
+                    )}
+                  </figure>
+                ) : (
+                  <p
+                    className={
+                      idx === firstTextIdx
+                        ? 'first-letter:font-serif first-letter:text-[3.4em] first-letter:leading-[0.82] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-medium first-letter:text-[#5C4936] dark:first-letter:text-[#C9B296]'
+                        : ''
+                    }
+                  >
+                    {para}
                   </p>
-                </blockquote>
-              )}
-            </React.Fragment>
-          ))}
+                )}
+
+                {article.pullQuote && idx === insertQuoteAfter && (
+                  <blockquote className="my-10 py-7 border-y border-[#E2DBD0] dark:border-[#342F2A] text-center">
+                    <p className="font-serif italic text-[22px] sm:text-[25px] leading-[1.5] text-[#1F1D1A] dark:text-[#EDE7DD]">
+                      “{article.pullQuote}”
+                    </p>
+                  </blockquote>
+                )}
+              </React.Fragment>
+            );
+          })}
 
           {article.pullQuote && insertQuoteAfter === -1 && (
             <blockquote className="my-10 py-7 border-y border-[#E2DBD0] dark:border-[#342F2A] text-center">

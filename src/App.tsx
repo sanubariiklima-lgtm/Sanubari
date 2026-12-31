@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { AboutView } from './components/AboutView';
+import { AdminView } from './components/AdminView';
 import { ArticleReader } from './components/ArticleReader';
 import { ContactView } from './components/ContactView';
 import { EditorModal } from './components/EditorModal';
@@ -32,6 +33,11 @@ export default function App() {
   // Editor modal
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
+
+  const unreadMessageCount = useMemo(
+    () => store.messages.filter((m) => !m.read).length,
+    [store.messages]
+  );
 
   const navigate = useCallback(
     (
@@ -80,11 +86,13 @@ export default function App() {
   const handleSaveArticle = useCallback(
     (draft: WritingDraft, editingId?: string) => {
       const saved = store.saveArticle(draft, editingId);
-      setCurrentRoute('writing');
-      setActiveArticleId(saved.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (currentRoute !== 'admin') {
+        setCurrentRoute('writing');
+        setActiveArticleId(saved.id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     },
-    [store]
+    [store, currentRoute]
   );
 
   const resetWritingFilters = useCallback(() => {
@@ -102,11 +110,13 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] dark:bg-[#171513] text-[#1F1D1A] dark:text-[#EDE7DD] transition-colors">
       <Header
+        siteName={store.settings.siteName}
         currentRoute={currentRoute}
         onNavigate={navigate}
         theme={store.theme}
         onToggleTheme={store.toggleTheme}
         bookmarkCount={store.bookmarks.length}
+        unreadMessageCount={unreadMessageCount}
         onOpenEditor={openNewEditor}
       />
 
@@ -132,6 +142,7 @@ export default function App() {
           />
         ) : currentRoute === 'home' ? (
           <HomeView
+            settings={store.settings}
             articles={store.articles}
             popularArticles={store.popularArticles}
             notes={store.notes}
@@ -171,19 +182,57 @@ export default function App() {
           />
         ) : currentRoute === 'about' ? (
           <AboutView
+            settings={store.settings}
+            readingBooks={store.readingBooks}
             onNavigate={navigate}
             articleCount={store.articles.length}
             noteCount={store.notes.length}
           />
-        ) : (
+        ) : currentRoute === 'contact' ? (
           <ContactView
+            settings={store.settings}
             messages={store.messages}
             onSendMessage={store.addMessage}
+          />
+        ) : (
+          <AdminView
+            settings={store.settings}
+            articles={store.articles}
+            notes={store.notes}
+            mediaItems={store.mediaItems}
+            readingBooks={store.readingBooks}
+            messages={store.messages}
+            theme={store.theme}
+            getArticleViews={store.getArticleViews}
+            onUpdateSettings={store.updateSettings}
+            onToggleTheme={store.toggleTheme}
+            onOpenNewArticle={openNewEditor}
+            onEditArticle={openEditEditor}
+            onDeleteArticle={store.deleteArticle}
+            onToggleArticleFeatured={store.toggleArticleFeatured}
+            onSetLeadArticle={store.setLeadArticle}
+            onViewArticle={openArticle}
+            onAddNote={store.addNote}
+            onUpdateNote={store.updateNote}
+            onDeleteNote={store.deleteNote}
+            onAddMediaItem={store.addMediaItem}
+            onUpdateMediaItem={store.updateMediaItem}
+            onDeleteMediaItem={store.deleteMediaItem}
+            onAddBook={store.addReadingBook}
+            onUpdateBook={store.updateReadingBook}
+            onDeleteBook={store.deleteReadingBook}
+            onToggleMessageRead={store.toggleMessageRead}
+            onDeleteMessage={store.deleteMessage}
+            onBuildBackup={store.buildBackup}
+            onImportBackup={store.importBackup}
+            onResetAllData={store.resetAllData}
+            onBackToSite={() => navigate('home')}
           />
         )}
       </main>
 
       <Footer
+        settings={store.settings}
         onNavigate={navigate}
         theme={store.theme}
         onToggleTheme={store.toggleTheme}
@@ -195,6 +244,8 @@ export default function App() {
         onClose={() => setEditorOpen(false)}
         onSave={handleSaveArticle}
         editingArticle={editingArticle}
+        mediaItems={store.mediaItems}
+        onAddMediaItem={store.addMediaItem}
       />
     </div>
   );

@@ -1,7 +1,8 @@
 import React from 'react';
-import { PageRoute } from '../types';
+import { PageRoute, SiteSettings } from '../types';
 
 interface FooterProps {
+  settings: SiteSettings;
   onNavigate: (route: PageRoute, options?: { savedOnly?: boolean }) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
@@ -9,6 +10,7 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  settings,
   onNavigate,
   theme,
   onToggleTheme,
@@ -24,13 +26,13 @@ export const Footer: React.FC<FooterProps> = ({
               onClick={() => onNavigate('home')}
               className="font-serif text-[26px] font-medium tracking-[-0.015em] text-[#1F1D1A] dark:text-[#EDE7DD] cursor-pointer"
             >
-              Ruang Kata
+              {settings.siteName}
             </button>
             <p className="font-serif italic text-[15px] text-[#4B463F] dark:text-[#C7BEB2] max-w-md leading-relaxed">
-              Tempat pikiran menemukan bentuknya melalui kata-kata.
+              {settings.tagline}
             </p>
             <p className="text-[13px] text-[#6E675D] dark:text-[#9D9387] max-w-md leading-relaxed pt-1">
-              Sebuah perpustakaan kecil dan jurnal digital untuk membaca dengan tenang, mencatat pengamatan, serta merawat perjalanan intelektual.
+              {settings.footerDescription}
             </p>
           </div>
 
@@ -89,7 +91,7 @@ export const Footer: React.FC<FooterProps> = ({
 
           <div className="md:col-span-3 space-y-3">
             <p className="text-[12px] font-medium text-[#6E675D] dark:text-[#9D9387] tracking-wide">
-              Ruang Baca
+              Ruang Baca &amp; Kelola
             </p>
             <ul className="space-y-2 text-[14px] text-[#4B463F] dark:text-[#C7BEB2]">
               <li>
@@ -110,13 +112,24 @@ export const Footer: React.FC<FooterProps> = ({
                   {theme === 'light' ? 'Ganti ke Mode Gelap' : 'Ganti ke Mode Terang'}
                 </button>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('admin')}
+                  className="hover:text-[#1F1D1A] dark:hover:text-[#EDE7DD] transition-colors cursor-pointer"
+                >
+                  Halaman Administrator
+                </button>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[#6E675D] dark:text-[#9D9387]">
-          <p>© {new Date().getFullYear()} Ruang Kata. Ditulis dan dirawat dengan tenang.</p>
-          <p className="font-serif italic">Terima kasih telah singgah dan membaca.</p>
+          <p>
+            © {new Date().getFullYear()} {settings.siteName}. Ditulis dan dirawat dengan tenang.
+          </p>
+          <p className="font-serif italic">{settings.footerClosing}</p>
         </div>
       </div>
     </footer>

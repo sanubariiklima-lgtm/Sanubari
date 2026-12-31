@@ -1,10 +1,11 @@
 import React from 'react';
 import { ArrowRight, Bookmark } from 'lucide-react';
 import { EDITORIAL_IMAGES } from '../data/seed';
-import { Article, Category, Note, PageRoute } from '../types';
+import { Article, Category, Note, PageRoute, SiteSettings } from '../types';
 import { EditorialImage } from './EditorialImage';
 
 interface HomeViewProps {
+  settings: SiteSettings;
   articles: Article[];
   popularArticles: Article[];
   notes: Note[];
@@ -16,6 +17,7 @@ interface HomeViewProps {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
+  settings,
   articles,
   popularArticles,
   notes,
@@ -29,8 +31,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const secondaryFeatured = articles
     .filter((a) => a.featured && a.id !== leadArticle?.id)
     .slice(0, 2);
-  const latestArticles = articles.slice(0, 5);
+  const latestArticles = articles.slice(0, Math.max(1, settings.homeLatestCount || 5));
   const excerptNotes = notes.slice(0, 3);
+  const showBottomSpread = settings.showPopularSection || settings.showNotesPreview;
 
   return (
     <div className="animate-page-settle">
@@ -39,20 +42,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center">
             <p className="text-[13px] text-[#6E675D] dark:text-[#9D9387] tracking-wide mb-5">
-              Jurnal Pribadi &amp; Ruang Menulis Digital
+              {settings.heroEyebrow}
             </p>
             <h1 className="font-serif text-[clamp(2.5rem,5vw,4rem)] font-medium leading-[1.08] tracking-[-0.02em] text-[#1F1D1A] dark:text-[#EDE7DD]">
-              Ruang Kata
+              {settings.siteName}
             </h1>
             <p className="mt-4 font-serif italic text-[20px] sm:text-[23px] leading-[1.45] text-[#5C4936] dark:text-[#C9B296] max-w-[34ch]">
-              Tempat pikiran menemukan bentuknya melalui kata-kata.
+              {settings.tagline}
             </p>
-            <p className="mt-6 text-[15px] sm:text-[16px] leading-[1.8] text-[#4B463F] dark:text-[#C7BEB2] max-w-[48ch]">
-              Selamat datang di sebuah sudut kecil yang tenang. Di sini tersimpan
-              refleksi keseharian, pengamatan sunyi, esai, opini, dan catatan
-              bacaan yang ditulis perlahan—bukan untuk mengejar riuh, melainkan
-              agar gagasan memiliki tempat pulang.
-            </p>
+            <div className="mt-6 space-y-4 text-[15px] leading-[1.8] text-[#4B463F] dark:text-[#C7BEB2] max-w-[52ch]">
+              {settings.heroIntro
+                .split(/\n{2,}|\r\n\r\n/)
+                .map((p) => p.trim())
+                .filter(Boolean)
+                .map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+            </div>
 
             <div className="mt-9 flex flex-wrap items-center gap-6">
               <button
@@ -75,9 +81,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           <div className="lg:col-span-6">
             <EditorialImage
-              src={EDITORIAL_IMAGES.heroDesk}
-              alt="Meja tulis kayu hangat di samping jendela berhias tirai linen dengan buku catatan terbuka dan secangkir teh"
-              fallbackTitle="Meja tulis di pagi yang tenang"
+              src={settings.heroImage || EDITORIAL_IMAGES.heroDesk}
+              alt={settings.heroImageAlt || settings.siteName}
+              fallbackTitle={settings.siteName}
               className="w-full aspect-[4/3] lg:aspect-auto lg:h-full rounded-sm border border-[#E2DBD0] dark:border-[#342F2A]"
               imgClassName="hover:scale-[1.02]"
             />
@@ -336,88 +342,100 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* Tulisan Populer & Potongan Catatan */}
-      <section className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-16 sm:pt-20 border-t border-[#E2DBD0] dark:border-[#342F2A]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-          {/* Popular List */}
-          <div className="lg:col-span-6">
-            <h2 className="font-serif text-[26px] font-medium text-[#1F1D1A] dark:text-[#EDE7DD] mb-2">
-              Tulisan Populer
-            </h2>
-            <p className="text-[14px] text-[#6E675D] dark:text-[#9D9387] mb-7">
-              Bacaan yang paling sering kembali dikunjungi.
-            </p>
-            <ol className="divide-y divide-[#E2DBD0] dark:divide-[#342F2A] border-y border-[#E2DBD0] dark:border-[#342F2A]">
-              {popularArticles.map((article, idx) => (
-                <li key={article.id} className="py-5 flex items-baseline gap-5">
-                  <span className="font-serif text-[22px] text-[#9D9387] dark:text-[#7E7469] tabular-nums shrink-0 w-7">
-                    0{idx + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-serif text-[19px] leading-[1.35] font-medium text-[#1F1D1A] dark:text-[#EDE7DD]">
-                      <button
-                        type="button"
-                        onClick={() => onSelectArticle(article.id)}
-                        className="text-left hover:text-[#5C4936] dark:hover:text-[#C9B296] transition-colors cursor-pointer"
-                      >
-                        {article.title}
-                      </button>
-                    </h3>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-[#6E675D] dark:text-[#9D9387]">
-                      <span>{article.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">
-                        {getArticleViews(article)} kali dibaca
-                      </span>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {/* Journal Note Excerpts */}
-          <div className="lg:col-span-6">
-            <div className="flex items-baseline justify-between gap-4 mb-2">
-              <h2 className="font-serif text-[26px] font-medium text-[#1F1D1A] dark:text-[#EDE7DD]">
-                Potongan Catatan
-              </h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('notes')}
-                className="editorial-link text-[13px] text-[#5C4936] dark:text-[#C9B296] hover:text-[#1F1D1A] dark:hover:text-[#EDE7DD] whitespace-nowrap cursor-pointer"
+      {showBottomSpread && (
+        <section className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-16 sm:pt-20 border-t border-[#E2DBD0] dark:border-[#342F2A]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+            {settings.showPopularSection && (
+              <div
+                className={
+                  settings.showNotesPreview ? 'lg:col-span-6' : 'lg:col-span-12'
+                }
               >
-                Semua catatan
-              </button>
-            </div>
-            <p className="text-[14px] text-[#6E675D] dark:text-[#9D9387] mb-7">
-              Pemikiran singkat dan kutipan yang disimpan seperti lembar harian.
-            </p>
-            <div className="space-y-4">
-              {excerptNotes.map((note) => (
-                <div
-                  key={note.id}
-                  className="bg-[#F3EEE6] dark:bg-[#1F1C19] border border-[#E2DBD0] dark:border-[#342F2A] rounded-sm px-6 py-5 paper-grain"
-                >
-                  <div className="flex items-center justify-between gap-3 text-[12px] text-[#6E675D] dark:text-[#9D9387] mb-3">
-                    <span>
-                      Catatan No. {note.numberLabel} · {note.kind}
-                    </span>
-                    <span className="font-serif italic">{note.dateLabel}</span>
-                  </div>
-                  <p className="font-serif italic text-[17px] leading-[1.65] text-[#1F1D1A] dark:text-[#EDE7DD]">
-                    “{note.content}”
-                  </p>
-                  {note.source && (
-                    <p className="mt-2.5 text-[12px] text-[#6E675D] dark:text-[#9D9387]">
-                      — {note.source}
-                    </p>
-                  )}
+                <h2 className="font-serif text-[26px] font-medium text-[#1F1D1A] dark:text-[#EDE7DD] mb-2">
+                  Tulisan Populer
+                </h2>
+                <p className="text-[14px] text-[#6E675D] dark:text-[#9D9387] mb-7">
+                  Bacaan yang paling sering kembali dikunjungi.
+                </p>
+                <ol className="divide-y divide-[#E2DBD0] dark:divide-[#342F2A] border-y border-[#E2DBD0] dark:border-[#342F2A]">
+                  {popularArticles.map((article, idx) => (
+                    <li key={article.id} className="py-5 flex items-baseline gap-5">
+                      <span className="font-serif text-[22px] text-[#9D9387] dark:text-[#7E7469] tabular-nums shrink-0 w-7">
+                        0{idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-serif text-[19px] leading-[1.35] font-medium text-[#1F1D1A] dark:text-[#EDE7DD]">
+                          <button
+                            type="button"
+                            onClick={() => onSelectArticle(article.id)}
+                            className="text-left hover:text-[#5C4936] dark:hover:text-[#C9B296] transition-colors cursor-pointer"
+                          >
+                            {article.title}
+                          </button>
+                        </h3>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-[#6E675D] dark:text-[#9D9387]">
+                          <span>{article.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">
+                            {getArticleViews(article)} kali dibaca
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {settings.showNotesPreview && (
+              <div
+                className={
+                  settings.showPopularSection ? 'lg:col-span-6' : 'lg:col-span-12'
+                }
+              >
+                <div className="flex items-baseline justify-between gap-4 mb-2">
+                  <h2 className="font-serif text-[26px] font-medium text-[#1F1D1A] dark:text-[#EDE7DD]">
+                    Potongan Catatan
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('notes')}
+                    className="editorial-link text-[13px] text-[#5C4936] dark:text-[#C9B296] hover:text-[#1F1D1A] dark:hover:text-[#EDE7DD] whitespace-nowrap cursor-pointer"
+                  >
+                    Semua catatan
+                  </button>
                 </div>
-              ))}
-            </div>
+                <p className="text-[14px] text-[#6E675D] dark:text-[#9D9387] mb-7">
+                  Pemikiran singkat dan kutipan yang disimpan seperti lembar harian.
+                </p>
+                <div className="space-y-4">
+                  {excerptNotes.map((note) => (
+                    <div
+                      key={note.id}
+                      className="bg-[#F3EEE6] dark:bg-[#1F1C19] border border-[#E2DBD0] dark:border-[#342F2A] rounded-sm px-6 py-5 paper-grain"
+                    >
+                      <div className="flex items-center justify-between gap-3 text-[12px] text-[#6E675D] dark:text-[#9D9387] mb-3">
+                        <span>
+                          Catatan No. {note.numberLabel} · {note.kind}
+                        </span>
+                        <span className="font-serif italic">{note.dateLabel}</span>
+                      </div>
+                      <p className="font-serif italic text-[17px] leading-[1.65] text-[#1F1D1A] dark:text-[#EDE7DD]">
+                        “{note.content}”
+                      </p>
+                      {note.source && (
+                        <p className="mt-2.5 text-[12px] text-[#6E675D] dark:text-[#9D9387]">
+                          — {note.source}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 };

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Check, Send } from 'lucide-react';
-import { ContactMessage } from '../types';
+import { ContactMessage, SiteSettings } from '../types';
 
 interface ContactViewProps {
+  settings: SiteSettings;
   messages: ContactMessage[];
   onSendMessage: (payload: {
     name: string;
@@ -13,6 +14,7 @@ interface ContactViewProps {
 }
 
 export const ContactView: React.FC<ContactViewProps> = ({
+  settings,
   messages,
   onSendMessage,
 }) => {
@@ -62,15 +64,21 @@ export const ContactView: React.FC<ContactViewProps> = ({
           <div className="mt-10 pt-8 border-t border-[#E2DBD0] dark:border-[#342F2A] space-y-4 text-[14px] text-[#4B463F] dark:text-[#C7BEB2]">
             <div>
               <p className="text-[12px] text-[#6E675D] dark:text-[#9D9387] mb-0.5">
-                Waktu membalas
+                Pengelola
               </p>
-              <p>Biasanya dalam beberapa hari yang tenang.</p>
+              <p>{settings.ownerName}</p>
             </div>
             <div>
               <p className="text-[12px] text-[#6E675D] dark:text-[#9D9387] mb-0.5">
-                Catatan privasi
+                Surel
               </p>
-              <p>Pesan yang dikirim tersimpan secara lokal di peramban ini sebagai pratinjau korespondensi pribadi.</p>
+              <p>{settings.contactEmail}</p>
+            </div>
+            <div>
+              <p className="text-[12px] text-[#6E675D] dark:text-[#9D9387] mb-0.5">
+                Waktu membalas
+              </p>
+              <p>{settings.contactReplyNote}</p>
             </div>
           </div>
         </div>
@@ -87,7 +95,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
                   Terima kasih, pesan Anda telah tersimpan.
                 </p>
                 <p className="text-[13px] text-[#4B463F] dark:text-[#C7BEB2] mt-0.5">
-                  Setiap catatan yang datang selalu dihargai dan dibaca dengan seksama.
+                  Pesan juga dapat ditinjau di tab Pesan pada halaman Administrator.
                 </p>
               </div>
             </div>

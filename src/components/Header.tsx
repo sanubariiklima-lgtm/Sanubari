@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Bookmark, Menu, Moon, PenLine, Sun, X } from 'lucide-react';
+import { Bookmark, Menu, Moon, PenLine, SlidersHorizontal, Sun, X } from 'lucide-react';
 import { PageRoute } from '../types';
 
 interface HeaderProps {
+  siteName: string;
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute, options?: { savedOnly?: boolean }) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   bookmarkCount: number;
+  unreadMessageCount: number;
   onOpenEditor: () => void;
 }
 
@@ -20,11 +22,13 @@ const NAV_ITEMS: { route: PageRoute; label: string }[] = [
 ];
 
 export const Header: React.FC<HeaderProps> = ({
+  siteName,
   currentRoute,
   onNavigate,
   theme,
   onToggleTheme,
   bookmarkCount,
+  unreadMessageCount,
   onOpenEditor,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -43,7 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => handleNav('home')}
           className="font-serif text-[22px] font-medium tracking-[-0.015em] text-[#1F1D1A] dark:text-[#EDE7DD] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C4936] dark:focus-visible:ring-[#C9B296] rounded-sm"
         >
-          Ruang Kata
+          {siteName}
         </button>
 
         {/* Zone 2: Concise single-line navigation links */}
@@ -71,8 +75,8 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Primary action & quiet reading utilities */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Zone 3: Primary action & quiet reading/admin utilities */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => handleNav('writing', { savedOnly: true })}
@@ -99,6 +103,25 @@ export const Header: React.FC<HeaderProps> = ({
               <Moon className="w-[18px] h-[18px]" strokeWidth={1.6} />
             ) : (
               <Sun className="w-[18px] h-[18px]" strokeWidth={1.6} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('admin')}
+            aria-label="Buka halaman administrator"
+            title="Administrator"
+            className={`inline-flex items-center gap-1.5 h-10 px-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C4936] dark:focus-visible:ring-[#C9B296] rounded-md ${
+              currentRoute === 'admin'
+                ? 'text-[#1F1D1A] dark:text-[#EDE7DD] font-medium'
+                : 'text-[#4B463F] dark:text-[#C7BEB2] hover:text-[#1F1D1A] dark:hover:text-[#EDE7DD]'
+            }`}
+          >
+            <SlidersHorizontal className="w-[17px] h-[17px]" strokeWidth={1.6} />
+            {unreadMessageCount > 0 && (
+              <span className="text-[12px] font-medium tabular-nums">
+                {unreadMessageCount}
+              </span>
             )}
           </button>
 
@@ -147,6 +170,17 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => handleNav('admin')}
+              className={`text-left py-2.5 text-[15px] border-b border-[#E2DBD0]/60 dark:border-[#342F2A]/60 transition-colors cursor-pointer ${
+                currentRoute === 'admin'
+                  ? 'font-medium text-[#1F1D1A] dark:text-[#EDE7DD]'
+                  : 'text-[#4B463F] dark:text-[#C7BEB2]'
+              }`}
+            >
+              Administrator{unreadMessageCount > 0 ? ` (${unreadMessageCount})` : ''}
+            </button>
             <button
               type="button"
               onClick={() => {
