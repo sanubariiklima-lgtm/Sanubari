@@ -1,0 +1,6 @@
+{
+  "name": "Ruang Kata",
+  "description": "Jurnal pribadi dan ruang menulis digital untuk menyimpan refleksi kehidupan, gagasan, esai, dan catatan singkat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
